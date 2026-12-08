@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, dialog } = require('electron');
+const { app, BrowserWindow, Menu, shell, dialog, session } = require('electron');
 const path = require('node:path');
 const updates = require('./update.cjs');
 
@@ -52,14 +52,25 @@ function openWindow(url, parent) {
   return win;
 }
 
+function showEvents() {
+  if (main && !main.isDestroyed()) {
+    main.loadURL(SITE + '/');
+    if (main.isMinimized()) main.restore();
+    main.focus();
+    return;
+  }
+  main = openWindow(SITE + '/');
+  main.on('closed', () => { main = null; });
+}
+
 function buildMenu() {
   const focused = () => BrowserWindow.getFocusedWindow() || main;
   Menu.setApplicationMenu(Menu.buildFromTemplate([
     { label: 'File', submenu: [
-      { label: 'Events', accelerator: 'CmdOrCtrl+H', click: () => main && !main.isDestroyed() ? (main.loadURL(SITE + '/'), main.focus()) : (main = openWindow(SITE + '/')) },
+      { label: 'Events', accelerator: 'CmdOrCtrl+H', click: showEvents },
       { label: 'Print', accelerator: 'CmdOrCtrl+P', click: () => focused()?.webContents.print() },
       { type: 'separator' },
-      { label: 'Sign out', click: async () => { await main.webContents.executeJavaScript("localStorage.removeItem('dakPhotosKey')"); main.loadURL(SITE + '/'); } },
+      { label: 'Sign out', click: async () => { await session.defaultSession.clearStorageData({ origin: SITE, storages: ['localstorage'] }); showEvents(); } },
       { type: 'separator' },
       { role: 'quit', label: 'Exit' }
     ] },
@@ -81,14 +92,13 @@ if (!app.requestSingleInstanceLock()) app.quit();
 else {
   app.setAppUserModelId('com.dakmedia.photosadmin');
   app.on('second-instance', () => {
-    if (!main || main.isDestroyed()) return;
+    if (!main || main.isDestroyed()) return showEvents();
     if (main.isMinimized()) main.restore();
     main.focus();
   });
   app.whenReady().then(() => {
     buildMenu();
-    main = openWindow(SITE + '/');
-    main.on('closed', () => { main = null; });
+    showEvents();
     setTimeout(() => updates.check(main, false), 5000);
   });
   app.on('window-all-closed', () => app.quit());
