@@ -7,8 +7,7 @@ autoUpdater.logger = null;
 let busy = false;
 let ready = false;
 
-autoUpdater.on('update-downloaded', async info => {
-  ready = true;
+async function offerRestart(info) {
   const { response } = await dialog.showMessageBox({
     type: 'info',
     title: 'Update ready',
@@ -19,6 +18,11 @@ autoUpdater.on('update-downloaded', async info => {
     cancelId: 1
   });
   if (response === 0) autoUpdater.quitAndInstall();
+}
+
+autoUpdater.on('update-downloaded', info => {
+  ready = info;
+  offerRestart(info);
 });
 
 async function check(win, manual) {
@@ -26,7 +30,7 @@ async function check(win, manual) {
     if (manual) dialog.showMessageBox(win, { message: 'Updates work only in the installed app.' });
     return;
   }
-  if (ready) return autoUpdater.quitAndInstall();
+  if (ready) return manual && offerRestart(ready);
   if (busy) return;
   busy = true;
   try {
