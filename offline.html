@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<title>No connection</title>
+<style>
+body{margin:0;min-height:100vh;display:grid;place-items:center;background:#101217;color:#f3f1ec;font:16px system-ui,sans-serif;text-align:center}
+main{max-width:26rem;padding:2rem}h1{font-size:1.4rem;margin:0 0 .6rem}p{color:#a9a39a;line-height:1.5}
+button{margin-top:1rem;padding:.75rem 1.6rem;border:0;border-radius:10px;background:#45e983;color:#101217;font-weight:700;font-size:1rem;cursor:pointer}
+</style>
+</head>
+<body>
+<main>
+<h1>Can't reach DAK Media Photos</h1>
+<p>Check that this computer is connected to the internet, then try again.</p>
+<button id="retry" autofocus>Try again</button>
+</main>
+<script>
+const target = new URLSearchParams(location.search).get('retry') || 'https://photos.dakmediaproductions.com/';
+const go = () => { location.href = target.startsWith('https://photos.dakmediaproductions.com') ? target : 'https://photos.dakmediaproductions.com/'; };
+document.getElementById('retry').onclick = go;
+addEventListener('online', go);
+</script>
+</body>
+</html>
