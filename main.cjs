@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, dialog, session } = require('electron');
+const { app, BrowserWindow, Menu, ipcMain, shell, dialog } = require('electron');
 const path = require('node:path');
 const updates = require('./update.cjs');
 
@@ -19,9 +19,9 @@ function openWindow(url, parent) {
     title: 'DAK Media Photos Admin',
     icon: ICON,
     backgroundColor: '#101217',
-    autoHideMenuBar: !!parent,
-    webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false }
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false }
   });
+  win.setMenu(null);
   const contents = win.webContents;
 
   contents.setWindowOpenHandler(({ url: next }) => {
@@ -63,29 +63,8 @@ function showEvents() {
   main.on('closed', () => { main = null; });
 }
 
-function buildMenu() {
-  const focused = () => BrowserWindow.getFocusedWindow() || main;
-  Menu.setApplicationMenu(Menu.buildFromTemplate([
-    { label: 'File', submenu: [
-      { label: 'Events', accelerator: 'CmdOrCtrl+H', click: showEvents },
-      { label: 'Print', accelerator: 'CmdOrCtrl+P', click: () => focused()?.webContents.print() },
-      { type: 'separator' },
-      { label: 'Sign out', click: async () => { await session.defaultSession.clearStorageData({ origin: SITE, storages: ['localstorage'] }); showEvents(); } },
-      { type: 'separator' },
-      { role: 'quit', label: 'Exit' }
-    ] },
-    { label: 'Edit', submenu: [{ role: 'undo' }, { role: 'redo' }, { type: 'separator' }, { role: 'cut' }, { role: 'copy' }, { role: 'paste' }, { role: 'selectAll' }] },
-    { label: 'View', submenu: [
-      { role: 'reload' }, { type: 'separator' },
-      { role: 'resetZoom' }, { role: 'zoomIn' }, { role: 'zoomOut' }, { type: 'separator' },
-      { role: 'togglefullscreen' }
-    ] },
-    { label: 'Help', submenu: [
-      { label: 'Check for updates', click: () => updates.check(main, true) },
-      { label: 'Open in browser', click: () => shell.openExternal(focused()?.webContents.getURL().startsWith(SITE) ? focused().webContents.getURL() : SITE) },
-      { label: 'About', click: () => dialog.showMessageBox(main, { title: 'About', message: 'DAK Media Photos Admin', detail: `Version ${app.getVersion()}\n${SITE}`, icon: ICON }) }
-    ] }
-  ]));
+function handle(name, fn) {
+  ipcMain.handle('admin:' + name, event => ours(event.senderFrame?.url) ? fn() : null);
 }
 
 if (!app.requestSingleInstanceLock()) app.quit();
@@ -97,9 +76,13 @@ else {
     main.focus();
   });
   app.whenReady().then(() => {
-    buildMenu();
+    Menu.setApplicationMenu(null);
+    handle('updates', () => updates.status(app));
+    handle('check', () => { void updates.check(); });
+    handle('download', () => { void updates.download(); });
+    handle('restart', () => updates.restart(dialog, BrowserWindow.getFocusedWindow() || main));
     showEvents();
-    setTimeout(() => updates.check(main, false), 5000);
+    updates.start(app);
   });
   app.on('window-all-closed', () => app.quit());
 }
