@@ -5,5 +5,7 @@ contextBridge.exposeInMainWorld('dakAdminApp', {
   updates: call('updates'),
   check: call('check'),
   download: call('download'),
-  restart: call('restart')
+  restart: call('restart'),
+  signOut: call('signOut'),
+  openSettings: call('openSettings')
 });

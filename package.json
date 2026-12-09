@@ -1,6 +1,6 @@
 {
   "name": "dak-media-photos-admin",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Run DAK Media Photos events from Windows",
   "author": "DAK Media Software",
   "private": true,
@@ -23,7 +23,7 @@
     "appId": "com.dakmedia.photosadmin",
     "productName": "DAK Media Photos Admin",
     "artifactName": "DAK-Media-Photos-Admin-Setup-${version}.${ext}",
-    "files": ["main.cjs", "preload.cjs", "update.cjs", "offline.html", "assets/icon.png", "package.json"],
+    "files": ["main.cjs", "preload.cjs", "update.cjs", "offline.html", "settings.html", "assets/icon.png", "package.json"],
     "afterPack": "./embed-icon.cjs",
     "directories": {"output": "dist"},
     "publish": [{"provider": "github", "owner": "DAK13", "repo": "DAK-Media-Photos-Admin-Releases", "releaseType": "release"}],
