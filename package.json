@@ -1,0 +1,39 @@
+{
+  "name": "dak-media-photos-admin",
+  "version": "1.0.3",
+  "description": "Run DAK Media Photos events from Windows",
+  "author": "DAK Media Software",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "icon": "node make-icon.cjs",
+    "dist": "node release-build.cjs"
+  },
+  "dependencies": {
+    "electron-updater": "6.8.11"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.1",
+    "resedit": "3.1.1",
+    "sharp": "0.34.5"
+  },
+  "build": {
+    "appId": "com.dakmedia.photosadmin",
+    "productName": "DAK Media Photos Admin",
+    "artifactName": "DAK-Media-Photos-Admin-Setup-${version}.${ext}",
+    "files": ["main.cjs", "preload.cjs", "update.cjs", "offline.html", "settings.html", "assets/icon.png", "package.json"],
+    "afterPack": "./embed-icon.cjs",
+    "directories": {"output": "dist"},
+    "publish": [{"provider": "github", "owner": "DAK13", "repo": "DAK-Media-Photos-Admin-Releases", "releaseType": "release"}],
+    "win": {"target": "nsis", "icon": "assets/icon.ico", "signAndEditExecutable": false},
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
+      "shortcutName": "DAK Media Photos Admin"
+    }
+  }
+}
