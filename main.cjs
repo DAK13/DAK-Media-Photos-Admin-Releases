@@ -7,7 +7,6 @@ const SITE = 'https://photos.dakmediaproductions.com';
 const ICON = path.join(__dirname, 'assets/icon.png');
 const SETTINGS = pathToFileURL(path.join(__dirname, 'settings.html')).href;
 let main;
-let settings;
 
 const ours = url => {
   try { return new URL(url).origin === SITE; } catch { return false; }
@@ -66,33 +65,20 @@ function showEvents() {
   main.on('closed', () => { main = null; });
 }
 
-function openSettings() {
-  if (settings && !settings.isDestroyed()) return settings.focus();
-  settings = new BrowserWindow({
-    width: 620, height: 640, minWidth: 420, minHeight: 480,
-    parent: main && !main.isDestroyed() ? main : undefined,
-    title: 'Settings - DAK Media Photos Admin', icon: ICON, backgroundColor: '#101217',
-    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true, nodeIntegration: false }
-  });
-  settings.setMenu(null);
-  settings.webContents.setWindowOpenHandler(() => ({ action: 'deny' }));
-  settings.webContents.on('will-navigate', event => event.preventDefault());
-  settings.on('page-title-updated', event => event.preventDefault());
-  settings.on('closed', () => { settings = null; });
-  settings.loadURL(SETTINGS);
+function openSettings(event) {
+  BrowserWindow.fromWebContents(event.sender)?.loadURL(SETTINGS);
 }
 
 async function signOut() {
   await session.defaultSession.clearStorageData({ origin: SITE, storages: ['localstorage'] });
-  for (const win of BrowserWindow.getAllWindows()) if (win !== main && win !== settings) win.close();
-  settings?.close();
+  for (const win of BrowserWindow.getAllWindows()) if (win !== main) win.close();
   showEvents();
 }
 
 function handle(name, fn) {
   ipcMain.handle('admin:' + name, event => {
     const url = event.senderFrame?.url || '';
-    return ours(url) || url.split(/[?#]/)[0] === SETTINGS ? fn() : null;
+    return ours(url) || url.split(/[?#]/)[0] === SETTINGS ? fn(event) : null;
   });
 }
 

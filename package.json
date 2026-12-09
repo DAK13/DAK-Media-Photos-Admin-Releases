@@ -1,6 +1,6 @@
 {
   "name": "dak-media-photos-admin",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Run DAK Media Photos events from Windows",
   "author": "DAK Media Software",
   "private": true,

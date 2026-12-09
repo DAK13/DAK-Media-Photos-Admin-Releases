@@ -8,8 +8,8 @@
 :root{color-scheme:dark;--bg:#101217;--card:#191c24;--field:#14171e;--line:#303540;--muted:#a7adbc;--text:#f1f3f7;--green:#00ff00}
 *{box-sizing:border-box;scrollbar-width:none}::-webkit-scrollbar{display:none}
 body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui,-apple-system,"Segoe UI",sans-serif}
-header{display:flex;align-items:center;gap:.7rem;padding:.9rem 1.1rem;border-bottom:1px solid var(--line)}header img{width:2.1rem;height:2.1rem;border-radius:9px}header h1{font-size:1.05rem;margin:0}header small{color:var(--muted);font-size:.78rem}
-main{padding:1.1rem;display:grid;gap:1rem}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem}
+header{display:flex;align-items:center;gap:.7rem;padding:.9rem 1.1rem;border-bottom:1px solid var(--line)}header img{width:2.1rem;height:2.1rem;border-radius:9px}header h1{font-size:1.05rem;margin:0}.brand{flex:1}header small{color:var(--muted);font-size:.78rem}
+main{max-width:36rem;margin:auto;padding:1rem;display:grid;gap:1rem}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:1.1rem}
 .head{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-bottom:.9rem}h2{font-size:1.1rem;margin:0}.chip{padding:.2rem .6rem;border-radius:999px;font-size:.75rem;font-weight:700;background:#292e39;color:var(--muted)}
 .cards{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.cards>div{padding:.8rem;border:1px solid var(--line);border-radius:12px;background:var(--field)}h3{margin:0;font-size:.85rem}.cards p{margin:.4rem 0 0;color:var(--muted);font-size:.82rem;overflow-wrap:anywhere}
 .row{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.9rem}button{font:inherit;font-weight:650;font-size:.9rem;border:0;border-radius:12px;min-height:2.6rem;padding:.5rem .95rem;color:var(--text);background:#292e39;cursor:pointer}button:disabled{opacity:.5;cursor:default}.go{background:var(--green);color:#101217}.warn{color:#ffb3ae;background:transparent;border:1px solid #6b3a3a}
@@ -17,7 +17,7 @@ progress{width:100%;margin-top:.8rem;accent-color:var(--green)}.note{color:var(-
 </style>
 </head>
 <body>
-<header><img src="assets/icon.png" alt=""><div><h1>Settings</h1><small>DAK Media Photos Admin</small></div></header>
+<header><img src="assets/icon.png" alt=""><div class="brand"><h1>Settings</h1><small>DAK Media Photos Admin</small></div><button id="back" type="button">Back to events</button></header>
 <main>
 <section class="card">
   <div class="head"><h2>Software Updates</h2><span class="chip">Release Channel</span></div>
@@ -63,6 +63,7 @@ async function render() {
 }
 for (const [id, action] of [['check-updates', 'check'], ['download-update', 'download'], ['restart-update', 'restart'], ['sign-out', 'signOut']])
   $(id).onclick = () => app[action]().then(render, e => { $('update-line').textContent = e.message; });
+$('back').onclick = () => { location.href = 'https://photos.dakmediaproductions.com/'; };
 render().catch(() => {});
 setInterval(() => render().catch(() => {}), 850);
 </script>
